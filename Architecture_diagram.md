@@ -1,6 +1,6 @@
 ```mermaid
-%%{init: {'theme': 'dark', 'themeVariables': { 'background': '#090909'}}}%%
-flowchart LR
+%%{init: {'theme': 'dark', 'themeVariables': { 'background': '#090909', 'fontSize': '16px'}}}%%
+flowchart TD
     %% External
     LT["🖥️ load_tester<br/>(HTTP Requests w/ Image)"]
     
@@ -16,6 +16,17 @@ flowchart LR
             Q -- "2. Dequeues" --> W
         end
         
+        %% Placing Metrics and ML Apps side-by-side below the Dispatcher
+        subgraph Metrics["Autoscaling Control Plane"]
+            direction TB
+            PROM(("📊 Prometheus"))
+            CA["🔄 custom_autoscaler"]
+            K8S{{"☸️ Kubernetes API"}}
+            
+            PROM -. "Queries Metric" .-> CA
+            CA -- "Evaluates Threshold" --> K8S
+        end
+
         subgraph MLApps["ML App Deployment"]
             direction TB
             ML1["🧠 ml_app (ResNet18)"]
@@ -23,12 +34,8 @@ flowchart LR
             MLN["🧠 ml_app (ResNet18)"]
         end
         
-        subgraph Metrics["Autoscaling Control Plane"]
-            direction LR
-            PROM(("📊 Prometheus"))
-            CA["🔄 custom_autoscaler"]
-            K8S{{"☸️ Kubernetes API"}}
-        end
+        %% Hidden link to force side-by-side grid layout
+        Metrics ~~~ MLApps
     end
 
     %% Data Flow
@@ -40,15 +47,13 @@ flowchart LR
     
     %% Metrics Flow
     DispatcherPod -. "Scrapes queue_size" .-> PROM
-    PROM -. "Queries Metric" .-> CA
-    CA -- "Evaluates Threshold" --> K8S
-    K8S -- "Scales Replicas Up/Down" --> MLApps
+    K8S -- "Scales Replicas out/in" --> MLApps
     
-    %% Dark Mode Custom Styling
-    classDef default fill:#1e1e2e,stroke:#89b4fa,stroke-width:1px,color:#cdd6f4;
-    classDef cluster fill:#11111b,stroke:#a6e3a1,stroke-width:2px,stroke-dasharray: 5 5,color:#a6e3a1;
-    classDef metrics fill:#313244,stroke:#f9e2af,stroke-width:2px,color:#f9e2af;
-    classDef k8s fill:#1e66f5,stroke:#fff,stroke-width:2px,color:#fff;
+    %% Dark Mode Custom Styling with increased font sizes
+    classDef default fill:#1e1e2e,stroke:#89b4fa,stroke-width:1px,color:#cdd6f4,font-size:15px;
+    classDef cluster fill:#11111b,stroke:#a6e3a1,stroke-width:2px,stroke-dasharray: 5 5,color:#a6e3a1,font-size:18px;
+    classDef metrics fill:#313244,stroke:#f9e2af,stroke-width:2px,color:#f9e2af,font-size:15px;
+    classDef k8s fill:#1e66f5,stroke:#fff,stroke-width:2px,color:#fff,font-size:15px;
     
     class Minikube cluster;
     class PROM,CA metrics;
